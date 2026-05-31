@@ -1,0 +1,1798 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RunTrack · Vinícius</title>
+<style>
+/* ===== IMPORTS ===== */
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300&family=JetBrains+Mono:wght@400;600&display=swap');
+
+/* ===== CSS VARIABLES ===== */
+:root {
+  --bg: #0a0c0f;
+  --bg2: #11141a;
+  --bg3: #181c24;
+  --bg4: #1f2430;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #e8ecf2;
+  --text2: #8892a4;
+  --text3: #5a6478;
+  --accent: #00e5a0;
+  --accent2: #00b87a;
+  --accent-glow: rgba(0,229,160,0.15);
+  --red: #ff4d6d;
+  --orange: #ff8c42;
+  --yellow: #ffd166;
+  --blue: #4da6ff;
+  --purple: #b17fff;
+  --pink: #ff6eb4;
+  --white: #ffffff;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  --shadow-lg: 0 12px 48px rgba(0,0,0,0.6);
+  --font-display: 'Bebas Neue', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+[data-theme="light"] {
+  --bg: #f0f2f5;
+  --bg2: #ffffff;
+  --bg3: #f8f9fc;
+  --bg4: #eef0f4;
+  --border: rgba(0,0,0,0.07);
+  --border2: rgba(0,0,0,0.12);
+  --text: #111520;
+  --text2: #4a5568;
+  --text3: #8896aa;
+  --accent: #00a870;
+  --accent2: #00c882;
+  --accent-glow: rgba(0,168,112,0.12);
+  --shadow: 0 4px 24px rgba(0,0,0,0.08);
+  --shadow-lg: 0 12px 48px rgba(0,0,0,0.15);
+}
+
+/* ===== RESET ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: background 0.3s, color 0.3s;
+}
+button { cursor: pointer; border: none; outline: none; font-family: var(--font-body); }
+input, textarea, select { font-family: var(--font-body); outline: none; }
+a { text-decoration: none; color: inherit; }
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 99px; }
+
+/* ===== LAYOUT ===== */
+.app-wrapper { display: flex; flex-direction: column; min-height: 100vh; }
+
+/* ===== TOP HEADER ===== */
+.top-header {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(10,12,15,0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 16px;
+  display: flex; align-items: center; justify-content: space-between;
+  transition: background 0.3s;
+}
+[data-theme="light"] .top-header { background: rgba(240,242,245,0.85); }
+.header-left { display: flex; align-items: center; gap: 10px; }
+.logo { font-family: var(--font-display); font-size: 22px; letter-spacing: 2px; color: var(--accent); }
+.logo span { color: var(--text); }
+.header-badge {
+  font-size: 10px; font-weight: 600; letter-spacing: 1px;
+  padding: 3px 8px; border-radius: 99px;
+  background: var(--accent-glow); color: var(--accent);
+  border: 1px solid rgba(0,229,160,0.2);
+}
+.header-right { display: flex; gap: 8px; align-items: center; }
+.icon-btn {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: var(--bg3); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; transition: all 0.2s; color: var(--text2);
+}
+.icon-btn:hover { background: var(--bg4); color: var(--text); }
+
+/* ===== NAV TABS ===== */
+.nav-tabs {
+  display: flex; overflow-x: auto; gap: 4px;
+  padding: 12px 16px;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  scrollbar-width: none;
+}
+.nav-tabs::-webkit-scrollbar { display: none; }
+.nav-tab {
+  flex-shrink: 0;
+  padding: 8px 16px; border-radius: 99px;
+  font-size: 13px; font-weight: 500;
+  background: transparent; color: var(--text2);
+  border: 1px solid transparent;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.nav-tab.active {
+  background: var(--accent-glow); color: var(--accent);
+  border-color: rgba(0,229,160,0.2);
+}
+.nav-tab:hover:not(.active) { background: var(--bg3); color: var(--text); }
+
+/* ===== MAIN CONTENT ===== */
+.main-content { flex: 1; padding: 16px; max-width: 480px; margin: 0 auto; width: 100%; }
+
+/* ===== SECTIONS ===== */
+.section { display: none; }
+.section.active { display: block; animation: fadeUp 0.3s ease; }
+@keyframes fadeUp { from { opacity:0; transform: translateY(10px); } to { opacity:1; transform: translateY(0); } }
+
+/* ===== CARDS ===== */
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+  transition: transform 0.2s;
+}
+.card:hover { transform: translateY(-1px); }
+.card-title {
+  font-size: 11px; font-weight: 600; letter-spacing: 1.5px;
+  text-transform: uppercase; color: var(--text3);
+  margin-bottom: 12px;
+}
+
+/* ===== COUNTDOWN ===== */
+.countdown-card {
+  background: linear-gradient(135deg, var(--bg3) 0%, var(--bg2) 100%);
+  border: 1px solid var(--border2);
+  padding: 20px;
+  position: relative; overflow: hidden;
+}
+.countdown-card::before {
+  content: '';
+  position: absolute; top: -40px; right: -40px;
+  width: 180px; height: 180px;
+  background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+  pointer-events: none;
+}
+.athlete-greeting { font-size: 13px; color: var(--text3); margin-bottom: 4px; }
+.athlete-goal { font-family: var(--font-display); font-size: 28px; letter-spacing: 1px; color: var(--text); }
+.athlete-goal span { color: var(--accent); }
+.countdown-grid {
+  display: grid; grid-template-columns: repeat(4,1fr); gap: 8px;
+  margin-top: 16px;
+}
+.count-block {
+  background: var(--bg4);
+  border: 1px solid var(--border);
+  border-radius: 12px; padding: 10px 6px;
+  text-align: center;
+}
+.count-num { font-family: var(--font-display); font-size: 28px; color: var(--accent); line-height: 1; }
+.count-label { font-size: 9px; font-weight: 600; letter-spacing: 1px; color: var(--text3); text-transform: uppercase; margin-top: 2px; }
+.race-date-line { font-size: 12px; color: var(--text2); margin-top: 12px; display: flex; align-items: center; gap: 6px; }
+
+/* ===== PROGRESS BAR ===== */
+.season-progress { margin-top: 8px; }
+.progress-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--text3); margin-bottom: 6px; }
+.progress-track {
+  height: 8px; background: var(--bg4);
+  border-radius: 99px; overflow: hidden;
+  position: relative;
+}
+.progress-fill {
+  height: 100%; background: linear-gradient(90deg, var(--accent2), var(--accent));
+  border-radius: 99px;
+  transition: width 0.8s cubic-bezier(.4,0,.2,1);
+  position: relative;
+}
+.progress-fill::after {
+  content: '';
+  position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--accent); border: 2px solid var(--bg2);
+  box-shadow: 0 0 8px var(--accent);
+}
+
+/* ===== STATS GRID ===== */
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.stat-card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 14px;
+}
+.stat-card.accent { border-color: rgba(0,229,160,0.25); background: var(--accent-glow); }
+.stat-val { font-family: var(--font-display); font-size: 30px; color: var(--text); }
+.stat-val.green { color: var(--accent); }
+.stat-val.red { color: var(--red); }
+.stat-val.blue { color: var(--blue); }
+.stat-label { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.stat-sub { font-size: 10px; color: var(--accent); font-weight: 600; margin-top: 1px; }
+
+/* ===== STREAK ===== */
+.streak-card {
+  background: linear-gradient(135deg, rgba(255,140,66,0.15), rgba(255,77,109,0.1));
+  border-color: rgba(255,140,66,0.25);
+}
+.streak-num { font-family: var(--font-display); font-size: 48px; color: var(--orange); line-height: 1; }
+.streak-label { font-size: 12px; color: var(--text2); }
+.streak-fire { font-size: 28px; }
+
+/* ===== PHASE INDICATOR ===== */
+.phase-indicator {
+  display: flex; flex-direction: column; gap: 6px;
+}
+.phase-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg3); font-size: 13px;
+  transition: all 0.2s;
+}
+.phase-item.current {
+  border-color: var(--accent); background: var(--accent-glow);
+}
+.phase-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--text3); flex-shrink: 0;
+}
+.phase-item.current .phase-dot { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.phase-item.done .phase-dot { background: var(--accent2); }
+.phase-name { flex: 1; font-weight: 500; }
+.phase-dates { font-size: 11px; color: var(--text3); }
+.phase-badge {
+  font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+  padding: 2px 7px; border-radius: 99px;
+  background: var(--accent); color: var(--bg);
+}
+
+/* ===== CALENDAR ===== */
+.calendar-month { margin-bottom: 20px; }
+.month-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 10px;
+}
+.month-title { font-family: var(--font-display); font-size: 22px; letter-spacing: 1px; color: var(--text); }
+.month-stats { font-size: 11px; color: var(--text3); text-align: right; }
+.month-stats span { color: var(--accent); font-weight: 600; }
+.weekday-row {
+  display: grid; grid-template-columns: repeat(7,1fr); gap: 4px;
+  margin-bottom: 4px;
+}
+.weekday-label {
+  text-align: center; font-size: 10px; font-weight: 700;
+  letter-spacing: 1px; color: var(--text3); padding: 4px 0;
+}
+.cal-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 4px; }
+.cal-day {
+  min-height: 64px; border-radius: 10px;
+  background: var(--bg3); border: 1px solid var(--border);
+  padding: 4px; position: relative; overflow: hidden;
+  transition: all 0.2s;
+  cursor: pointer;
+}
+.cal-day:hover { border-color: var(--border2); transform: scale(1.02); z-index: 1; }
+.cal-day.empty { background: transparent; border-color: transparent; cursor: default; }
+.cal-day.empty:hover { transform: none; }
+.cal-day.today { border-color: var(--accent) !important; box-shadow: 0 0 12px var(--accent-glow); }
+.cal-day.past-day { opacity: 0.6; }
+.day-num {
+  font-size: 11px; font-weight: 700; color: var(--text3);
+  position: absolute; top: 4px; right: 5px;
+}
+.day-emoji { font-size: 14px; margin-top: 2px; }
+.day-type {
+  font-size: 8px; font-weight: 700; letter-spacing: 0.5px;
+  color: var(--text2); margin-top: 1px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.day-km { font-size: 9px; color: var(--text3); font-family: var(--font-mono); }
+.day-check {
+  position: absolute; bottom: 3px; right: 3px;
+  width: 16px; height: 16px; border-radius: 50%;
+  border: 1.5px solid var(--border2); background: var(--bg4);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 8px; transition: all 0.2s;
+}
+.day-check.done { background: var(--accent); border-color: var(--accent); }
+.cal-day.t-rest { background: rgba(90,100,120,0.1); }
+.cal-day.t-recovery { background: rgba(0,229,160,0.06); border-color: rgba(0,229,160,0.15); }
+.cal-day.t-easy { background: rgba(77,166,255,0.06); border-color: rgba(77,166,255,0.15); }
+.cal-day.t-tempo { background: rgba(177,127,255,0.06); border-color: rgba(177,127,255,0.15); }
+.cal-day.t-fartlek { background: rgba(255,140,66,0.06); border-color: rgba(255,140,66,0.15); }
+.cal-day.t-interval { background: rgba(255,77,109,0.06); border-color: rgba(255,77,109,0.15); }
+.cal-day.t-long { background: rgba(255,209,102,0.06); border-color: rgba(255,209,102,0.15); }
+.cal-day.t-strength { background: rgba(150,100,60,0.1); border-color: rgba(150,100,60,0.2); }
+.cal-day.t-race { background: rgba(255,77,109,0.15); border-color: rgba(255,77,109,0.4); }
+.cal-day.done-day { opacity: 0.75; }
+.cal-day.done-day::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: rgba(0,229,160,0.05);
+  pointer-events: none;
+}
+
+/* ===== MODAL ===== */
+.modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.7); backdrop-filter: blur(8px);
+  z-index: 200; align-items: flex-end; justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--bg2); border-radius: 20px 20px 0 0;
+  border: 1px solid var(--border);
+  width: 100%; max-width: 480px;
+  max-height: 90vh; overflow-y: auto;
+  padding: 20px; padding-bottom: 32px;
+  animation: slideUp 0.3s cubic-bezier(.4,0,.2,1);
+}
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.modal-handle { width: 40px; height: 4px; border-radius: 99px; background: var(--bg4); margin: 0 auto 16px; }
+.modal-title { font-family: var(--font-display); font-size: 22px; letter-spacing: 1px; color: var(--text); margin-bottom: 4px; }
+.modal-subtitle { font-size: 12px; color: var(--text3); margin-bottom: 16px; }
+.training-detail {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 12px; padding: 14px; margin-bottom: 14px;
+}
+.training-detail h4 { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+.training-detail p { font-size: 12px; color: var(--text2); line-height: 1.6; }
+.training-detail .pace-info { font-family: var(--font-mono); font-size: 12px; color: var(--accent); margin-top: 6px; font-weight: 600; }
+.form-group { margin-bottom: 12px; }
+.form-label { font-size: 11px; font-weight: 600; letter-spacing: 1px; color: var(--text3); text-transform: uppercase; margin-bottom: 6px; display: block; }
+.form-input {
+  width: 100%; padding: 11px 14px;
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 10px; color: var(--text); font-size: 14px;
+  transition: border-color 0.2s;
+}
+.form-input:focus { border-color: var(--accent); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.feel-slider { width: 100%; accent-color: var(--accent); }
+.feel-labels { display: flex; justify-content: space-between; font-size: 10px; color: var(--text3); }
+.btn-primary {
+  width: 100%; padding: 14px;
+  background: var(--accent); color: var(--bg);
+  border-radius: 12px; font-size: 15px; font-weight: 700;
+  letter-spacing: 0.5px; transition: all 0.2s;
+  margin-top: 6px;
+}
+.btn-primary:hover { background: var(--accent2); transform: translateY(-1px); }
+.btn-secondary {
+  width: 100%; padding: 12px;
+  background: var(--bg4); color: var(--text2);
+  border-radius: 12px; font-size: 14px; font-weight: 500;
+  transition: all 0.2s; margin-top: 6px;
+}
+.btn-secondary:hover { background: var(--bg3); color: var(--text); }
+.btn-danger {
+  padding: 12px 20px;
+  background: rgba(255,77,109,0.1); color: var(--red);
+  border-radius: 12px; font-size: 13px; font-weight: 600;
+  border: 1px solid rgba(255,77,109,0.2);
+  transition: all 0.2s; margin-top: 6px;
+}
+.btn-danger:hover { background: rgba(255,77,109,0.2); }
+.btn-completed {
+  padding: 10px 14px;
+  background: rgba(0,229,160,0.15); color: var(--accent);
+  border-radius: 10px; font-size: 12px; font-weight: 600;
+  border: 1px solid rgba(0,229,160,0.25);
+  transition: all 0.2s;
+}
+.btn-completed:hover { background: rgba(0,229,160,0.25); }
+
+/* ===== CHARTS ===== */
+.chart-container { position: relative; width: 100%; }
+.chart-canvas { width: 100%; display: block; }
+.chart-legend { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
+.legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text2); }
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+/* ===== ZONES TABLE ===== */
+.zones-table { width: 100%; border-collapse: collapse; }
+.zones-table th { font-size: 10px; font-weight: 700; letter-spacing: 1px; color: var(--text3); text-transform: uppercase; padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+.zones-table td { padding: 10px; font-size: 13px; border-bottom: 1px solid var(--border); }
+.zones-table tr:last-child td { border-bottom: none; }
+.zone-bar { height: 6px; border-radius: 99px; margin-top: 4px; }
+.zone-name { font-weight: 600; }
+
+/* ===== ACHIEVEMENTS ===== */
+.achievements-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; }
+.achievement {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 12px; padding: 14px; text-align: center;
+  transition: all 0.2s;
+}
+.achievement.unlocked { border-color: rgba(255,209,102,0.4); background: rgba(255,209,102,0.06); }
+.achievement-icon { font-size: 28px; margin-bottom: 6px; filter: grayscale(1); opacity: 0.4; }
+.achievement.unlocked .achievement-icon { filter: none; opacity: 1; }
+.achievement-name { font-size: 9px; font-weight: 700; letter-spacing: 0.5px; color: var(--text3); }
+.achievement.unlocked .achievement-name { color: var(--yellow); }
+
+/* ===== TRAINING TYPES GUIDE ===== */
+.training-type-card {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 12px; padding: 14px; margin-bottom: 10px;
+}
+.training-type-header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.training-type-icon { font-size: 20px; }
+.training-type-name { font-size: 14px; font-weight: 700; color: var(--text); }
+.training-type-badge {
+  margin-left: auto; font-size: 9px; font-weight: 700;
+  padding: 2px 7px; border-radius: 99px;
+}
+.training-type-desc { font-size: 12px; color: var(--text2); line-height: 1.6; }
+.training-type-details { margin-top: 8px; display: flex; gap: 8px; flex-wrap: wrap; }
+.detail-tag {
+  font-size: 10px; font-family: var(--font-mono);
+  padding: 3px 8px; border-radius: 99px;
+  background: var(--bg4); border: 1px solid var(--border); color: var(--text2);
+}
+
+/* ===== WEEKLY SUMMARY ===== */
+.week-summary-card {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 12px; padding: 14px; margin-bottom: 10px;
+}
+.week-title { font-size: 12px; font-weight: 700; color: var(--text2); margin-bottom: 8px; display: flex; justify-content: space-between; }
+.week-title span { color: var(--accent); font-family: var(--font-mono); }
+.week-bar-wrap { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+.week-bar-label { font-size: 11px; color: var(--text3); width: 70px; }
+.week-bar-track { flex: 1; height: 6px; background: var(--bg4); border-radius: 99px; overflow: hidden; }
+.week-bar-fill { height: 100%; border-radius: 99px; background: var(--accent); transition: width 0.6s; }
+.week-bar-val { font-size: 11px; font-family: var(--font-mono); color: var(--text2); width: 45px; text-align: right; }
+
+/* ===== EXPORT SECTION ===== */
+.export-card { display: flex; gap: 10px; }
+.export-btn {
+  flex: 1; padding: 14px;
+  border-radius: 12px; font-size: 13px; font-weight: 600;
+  border: 1px solid var(--border2); background: var(--bg3);
+  color: var(--text); display: flex; align-items: center; justify-content: center; gap: 8px;
+  transition: all 0.2s;
+}
+.export-btn:hover { background: var(--bg4); }
+.export-btn.import { color: var(--blue); border-color: rgba(77,166,255,0.3); }
+.export-btn.export { color: var(--accent); border-color: rgba(0,229,160,0.3); }
+
+/* ===== PROJECTION ===== */
+.projection-card {
+  background: linear-gradient(135deg, rgba(255,77,109,0.1), rgba(177,127,255,0.1));
+  border: 1px solid rgba(177,127,255,0.2);
+}
+.proj-current { font-size: 12px; color: var(--text3); margin-bottom: 8px; }
+.proj-time { font-family: var(--font-display); font-size: 40px; color: var(--purple); }
+.proj-goal { font-size: 12px; color: var(--text2); margin-top: 4px; }
+.proj-delta { font-size: 13px; font-weight: 600; margin-top: 8px; padding: 6px 12px; border-radius: 99px; display: inline-block; }
+.proj-delta.behind { background: rgba(255,77,109,0.15); color: var(--red); }
+.proj-delta.close { background: rgba(255,140,66,0.15); color: var(--orange); }
+.proj-delta.achieved { background: rgba(0,229,160,0.15); color: var(--accent); }
+
+/* ===== TOAST ===== */
+.toast {
+  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(100px);
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 12px; padding: 12px 20px;
+  font-size: 13px; font-weight: 500;
+  box-shadow: var(--shadow-lg); z-index: 999;
+  transition: transform 0.3s cubic-bezier(.4,0,.2,1);
+  white-space: nowrap;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+.toast.success { border-color: rgba(0,229,160,0.3); color: var(--accent); }
+.toast.error { border-color: rgba(255,77,109,0.3); color: var(--red); }
+
+/* ===== MONTHLY TARGETS ===== */
+.target-list { display: flex; flex-direction: column; gap: 8px; }
+.target-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 10px;
+  background: var(--bg3); border: 1px solid var(--border);
+}
+.target-month { font-size: 12px; font-weight: 700; color: var(--text2); width: 55px; }
+.target-goal { font-size: 13px; font-family: var(--font-mono); flex: 1; color: var(--text); }
+.target-status { font-size: 16px; }
+
+/* ===== FILE INPUT HIDDEN ===== */
+#importFile { display: none; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 360px) {
+  .cal-day { min-height: 56px; }
+  .countdown-grid { gap: 5px; }
+  .count-num { font-size: 22px; }
+}
+
+/* ===== MISC ===== */
+.divider { height: 1px; background: var(--border); margin: 14px 0; }
+.tag {
+  display: inline-block; font-size: 10px; font-weight: 700;
+  padding: 3px 8px; border-radius: 99px; letter-spacing: 0.5px;
+}
+.tag-blue { background: rgba(77,166,255,0.15); color: var(--blue); }
+.tag-green { background: rgba(0,229,160,0.15); color: var(--accent); }
+.tag-red { background: rgba(255,77,109,0.15); color: var(--red); }
+.tag-orange { background: rgba(255,140,66,0.15); color: var(--orange); }
+.tag-purple { background: rgba(177,127,255,0.15); color: var(--purple); }
+.tag-yellow { background: rgba(255,209,102,0.15); color: var(--yellow); }
+</style>
+</head>
+<body data-theme="dark">
+
+<!-- HIDDEN FILE INPUT -->
+<input type="file" id="importFile" accept=".json">
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <div class="modal-handle"></div>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<div class="app-wrapper">
+  <!-- HEADER -->
+  <header class="top-header">
+    <div class="header-left">
+      <div class="logo">RUN<span>TRACK</span></div>
+      <div class="header-badge">5KM · 2026</div>
+    </div>
+    <div class="header-right">
+      <button class="icon-btn" onclick="toggleTheme()" id="themeBtn" title="Alternar tema">🌙</button>
+      <button class="icon-btn" onclick="exportBackup()" title="Exportar">📤</button>
+    </div>
+  </header>
+
+  <!-- TABS -->
+  <nav class="nav-tabs" id="navTabs">
+    <button class="nav-tab active" onclick="showSection('dashboard', this)">🏠 Dashboard</button>
+    <button class="nav-tab" onclick="showSection('calendar', this)">📅 Calendário</button>
+    <button class="nav-tab" onclick="showSection('charts', this)">📊 Gráficos</button>
+    <button class="nav-tab" onclick="showSection('achievements', this)">🏆 Conquistas</button>
+    <button class="nav-tab" onclick="showSection('guide', this)">📖 Guia</button>
+    <button class="nav-tab" onclick="showSection('settings', this)">⚙️ Config</button>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main-content">
+
+    <!-- ===== DASHBOARD ===== -->
+    <section class="section active" id="dashboard">
+
+      <!-- COUNTDOWN -->
+      <div class="card countdown-card">
+        <div class="athlete-greeting">Olá, Vinícius 👋</div>
+        <div class="athlete-goal">5 KM EM <span>&lt; 20:00</span></div>
+        <div class="countdown-grid" id="countdownGrid">
+          <div class="count-block"><div class="count-num" id="cdDays">—</div><div class="count-label">dias</div></div>
+          <div class="count-block"><div class="count-num" id="cdHours">—</div><div class="count-label">horas</div></div>
+          <div class="count-block"><div class="count-num" id="cdMins">—</div><div class="count-label">min</div></div>
+          <div class="count-block"><div class="count-num" id="cdSecs">—</div><div class="count-label">seg</div></div>
+        </div>
+        <div class="race-date-line">🏁 Corrida de 5 km · <strong>15 de novembro de 2026</strong></div>
+      </div>
+
+      <!-- SEASON PROGRESS -->
+      <div class="card">
+        <div class="card-title">Progresso da Temporada</div>
+        <div class="season-progress">
+          <div class="progress-labels">
+            <span>31/mai/2026</span>
+            <span id="progressPct">0%</span>
+            <span>15/nov/2026</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROJECTION -->
+      <div class="card projection-card">
+        <div class="card-title">Projeção para os 5 km</div>
+        <div class="proj-current">Baseado nos seus treinos atuais</div>
+        <div class="proj-time" id="projTime">24:50</div>
+        <div class="proj-goal">Meta: <strong style="color:var(--accent)">19:59</strong> · Pace: 3:59/km</div>
+        <div class="proj-delta behind" id="projDelta">⏱ 4:51 acima da meta</div>
+      </div>
+
+      <!-- STATS -->
+      <div class="stats-grid">
+        <div class="stat-card accent">
+          <div class="stat-val green" id="statDone">0</div>
+          <div class="stat-label">Treinos feitos</div>
+          <div class="stat-sub" id="statPct">0% concluído</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="statPending">0</div>
+          <div class="stat-label">Treinos pendentes</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val blue" id="statKmDone">0</div>
+          <div class="stat-label">km concluídos</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="statKmPlan">0</div>
+          <div class="stat-label">km planejados</div>
+        </div>
+      </div>
+
+      <!-- STREAK -->
+      <div class="card streak-card">
+        <div class="card-title">Sequência de Treinos</div>
+        <div style="display:flex;align-items:center;gap:16px">
+          <div>
+            <div class="streak-fire">🔥</div>
+          </div>
+          <div>
+            <div class="streak-num" id="streakNum">0</div>
+            <div class="streak-label">dias consecutivos</div>
+          </div>
+          <div style="margin-left:auto;text-align:right">
+            <div style="font-size:11px;color:var(--text3)">Recorde pessoal</div>
+            <div style="font-family:var(--font-display);font-size:22px;color:var(--orange)" id="streakRecord">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PHASES -->
+      <div class="card">
+        <div class="card-title">Fases do Plano</div>
+        <div class="phase-indicator" id="phaseList"></div>
+      </div>
+
+      <!-- MONTHLY TARGETS -->
+      <div class="card">
+        <div class="card-title">Metas Mensais · 5 km</div>
+        <div class="target-list" id="targetList"></div>
+      </div>
+
+    </section>
+
+    <!-- ===== CALENDAR ===== -->
+    <section class="section" id="calendar">
+      <div id="calendarContent"></div>
+    </section>
+
+    <!-- ===== CHARTS ===== -->
+    <section class="section" id="charts">
+      <div class="card">
+        <div class="card-title">Quilometragem Semanal (km)</div>
+        <div class="chart-container">
+          <canvas class="chart-canvas" id="kmChart" height="160"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Zonas de Pace</div>
+        <table class="zones-table">
+          <thead><tr><th>Zona</th><th>Pace</th><th>Uso</th></tr></thead>
+          <tbody id="zonesBody"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="card-title">Resumo Semanal</div>
+        <div id="weeklySummary"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Resumo Mensal</div>
+        <div id="monthlySummary"></div>
+      </div>
+    </section>
+
+    <!-- ===== ACHIEVEMENTS ===== -->
+    <section class="section" id="achievements">
+      <div class="card">
+        <div class="card-title">Conquistas</div>
+        <div class="achievements-grid" id="achievementsGrid"></div>
+      </div>
+    </section>
+
+    <!-- ===== GUIDE ===== -->
+    <section class="section" id="guide">
+      <div class="card">
+        <div class="card-title">Tipos de Treino</div>
+        <div id="trainingGuide"></div>
+      </div>
+    </section>
+
+    <!-- ===== SETTINGS ===== -->
+    <section class="section" id="settings">
+      <div class="card">
+        <div class="card-title">Exportar / Importar</div>
+        <div class="export-card">
+          <button class="export-btn export" onclick="exportBackup()">📤 Exportar JSON</button>
+          <button class="export-btn import" onclick="document.getElementById('importFile').click()">📥 Importar JSON</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Tema Visual</div>
+        <div style="display:flex;gap:10px">
+          <button class="btn-secondary" onclick="setTheme('dark')" style="flex:1">🌙 Escuro</button>
+          <button class="btn-secondary" onclick="setTheme('light')" style="flex:1">☀️ Claro</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Dados</div>
+        <button class="btn-danger" onclick="confirmReset()">🗑 Resetar todos os treinos marcados</button>
+      </div>
+      <div class="card">
+        <div class="card-title">Sobre</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.7">
+          <p><strong style="color:var(--text)">RunTrack · Vinícius</strong></p>
+          <p>Plano de treino: 31/05/2026 – 15/11/2026</p>
+          <p>Meta: 5 km em menos de 20 minutos</p>
+          <p style="margin-top:8px;font-size:11px;color:var(--text3)">Todos os dados são salvos localmente no dispositivo.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+// ===================================================
+// TRAINING PLAN DATA
+// ===================================================
+
+// Training type definitions
+const TYPES = {
+  rest:     { label: 'Descanso',    emoji: '⚫', cls: 't-rest',     color: '#5a6478' },
+  recovery: { label: 'Recuperação', emoji: '🟢', cls: 't-recovery', color: '#00e5a0' },
+  easy:     { label: 'Rodagem',     emoji: '🔵', cls: 't-easy',     color: '#4da6ff' },
+  tempo:    { label: 'Ritmo/Prog',  emoji: '🟣', cls: 't-tempo',    color: '#b17fff' },
+  fartlek:  { label: 'Fartlek',     emoji: '🟠', cls: 't-fartlek',  color: '#ff8c42' },
+  interval: { label: 'Intervalado', emoji: '🔴', cls: 't-interval', color: '#ff4d6d' },
+  long:     { label: 'Longão',      emoji: '🟡', cls: 't-long',     color: '#ffd166' },
+  strength: { label: 'Fortalec.',   emoji: '🟤', cls: 't-strength', color: '#a07840' },
+  race:     { label: 'PROVA',       emoji: '🏁', cls: 't-race',     color: '#ff4d6d' },
+};
+
+// Helper to create training objects
+const T = (type, desc, km, detail, pace) => ({ type, desc, km, detail, pace });
+
+// ===================================================
+// FULL TRAINING PLAN (31/05/2026 – 15/11/2026)
+// ===================================================
+// Structure: { 'YYYY-MM-DD': { type, desc, km, detail, pace } }
+
+const PLAN = {};
+
+function addDay(dateStr, type, desc, km, detail, pace) {
+  PLAN[dateStr] = { type, desc, km: km || 0, detail: detail || '', pace: pace || '' };
+}
+
+// ─── FASE 1: RETORNO (31/mai – 28/jun) ───
+// Semana 1 (31/mai – 06/jun)
+addDay('2026-05-31','easy','Rodagem leve de retorno',6,'Corrida contínua suave para avaliar forma física após pausa. Respira com calma, não força o ritmo.','5:50–6:20/km');
+addDay('2026-06-01','rest','Descanso / Fortalecimento',0,'Descanso ativo: mobilidade de quadril, glúteos e core. Opcional: 20 min de fortalecimento básico.','—');
+addDay('2026-06-02','fartlek','Fartlek Suave',7,'Aquecimento 2 km fácil + 5×(1 min rápido / 2 min fácil) + 2 km fácil. Ritmo rápido = moderado, não máximo.','Rápido: 5:00/km | Fácil: 6:00/km');
+addDay('2026-06-03','recovery','Recuperação',5,'Corrida leve, conversação confortável o tempo todo. Foco em respiração e cadência.','6:20–7:00/km');
+addDay('2026-06-04','strength','Fortalecimento + Mobilidade',0,'Agachamento, afundo, elevação ponta do pé, prancha, rotação de quadril. 3 séries cada.','—');
+addDay('2026-06-05','easy','Rodagem Leve',5,'Corrida contínua em ritmo fácil. Atenção à postura e aterrisagem do pé.','5:50–6:20/km');
+addDay('2026-06-06','long','Longão Suave',12,'Primeiro longão de retorno. Ritmo muito confortável, conversa fácil. Hidratação a cada 20 min.','6:00–6:30/km');
+
+// Semana 2 (07–13/jun)
+addDay('2026-06-07','rest','Descanso',0,'Recuperação total. Alongamento passivo 10 min.','—');
+addDay('2026-06-08','interval','Intervalado Curto',8,'Aquecimento 2 km + 6×400m em ritmo VO₂ + rec. 90s trotando + volta calma 2 km','400m: 4:25/km | Rec: 6:30/km');
+addDay('2026-06-09','recovery','Recuperação Ativa',5,'Corrida leve para dissipar acidose do dia anterior.','6:20–7:00/km');
+addDay('2026-06-10','tempo','Progressiva Suave',8,'2 km fácil → 3 km moderado → 2 km limiar → 1 km fácil. Progressão gradual de ritmo.','Fim: 5:00/km');
+addDay('2026-06-11','strength','Fortalecimento',0,'Foco em glúteo médio, isquiotibiais e core. Adicionar ponte glútea e monster walk.','—');
+addDay('2026-06-12','easy','Rodagem Fácil',6,'Corrida tranquila, foco em cadência acima de 170 passadas/min.','5:50–6:20/km');
+addDay('2026-06-13','long','Longão',13,'Corrida longa contínua. Últimos 3 km em ritmo moderado.','6:00/km → 5:40/km');
+
+// Semana 3 (14–20/jun)
+addDay('2026-06-14','rest','Descanso',0,'Descanso completo. Gelo em pernas se sentir cansaço muscular.','—');
+addDay('2026-06-15','fartlek','Fartlek Progressivo',8,'Aquecimento 2 km + 6×(2 min moderado / 1 min fácil) + 2 km fácil.','Moderado: 5:20/km | Fácil: 6:00/km');
+addDay('2026-06-16','recovery','Recuperação',5,'Corrida super leve. Foco na respiração nasal.','6:30–7:00/km');
+addDay('2026-06-17','tempo','Tempo Run',8,'Aquecimento 2 km + 4 km em ritmo limiar contínuo + 2 km volta calma.','Limiar: 4:50/km');
+addDay('2026-06-18','strength','Fortalecimento + Mobilidade',0,'Adicionar agachamento búlgaro, peso do corpo. Mobilidade de tornozelo e quadril.','—');
+addDay('2026-06-19','easy','Rodagem',6,'Corrida tranquila. Presta atenção no balanço de braços e posição do tronco.','5:50–6:20/km');
+addDay('2026-06-20','long','Longão com Variação',14,'12 km fácil + 2 km em ritmo moderado. Teste de gel ou carboidrato se quiser.','Base: 6:00/km | Final: 5:30/km');
+
+// Semana 4 (21–28/jun) - Semana de recuperação
+addDay('2026-06-21','rest','Descanso',0,'Semana de descarga. Descanse bem hoje.','—');
+addDay('2026-06-22','interval','Intervalado Médio',7,'Aquecimento 2 km + 5×600m em VO₂ + rec. 2 min trotando + volta 2 km','600m: 4:20/km | Rec: 6:30/km');
+addDay('2026-06-23','recovery','Recuperação Ativa',4,'Corrida muito leve ou caminhada rápida.','6:30–7:00/km');
+addDay('2026-06-24','tempo','Progressiva Controlada',7,'1 km fácil → 2 km moderado → 3 km limiar → 1 km fácil. Atenção ao ritmo.','Limiar: 4:48/km');
+addDay('2026-06-25','strength','Fortalecimento',0,'Rotina completa. Adicionar exercícios excêntricos para panturrilha (heel drops).','—');
+addDay('2026-06-26','easy','Rodagem Curta',5,'Corrida tranquila, pernas leves.','5:50–6:20/km');
+addDay('2026-06-27','long','Longão de Encerramento Fase 1',13,'Corrida longa tranquila para fechar a fase 1 com chave de ouro.','6:00–6:20/km');
+addDay('2026-06-28','rest','Descanso',0,'—','—');
+
+// ─── FASE 2: BASE AERÓBICA (29/jun – 09/ago) ───
+
+// Semana 5 (29/jun – 05/jul)
+addDay('2026-06-29','rest','Descanso / Fortalecimento',0,'Início da fase de base aeróbica. Recuperação e planejamento da semana.','—');
+addDay('2026-06-30','fartlek','Fartlek Tempo',9,'Aquecimento 2 km + 4×(3 min limiar / 2 min fácil) + 2 km fácil.','Limiar: 4:48/km | Fácil: 6:00/km');
+addDay('2026-07-01','recovery','Recuperação',5,'Corrida contínua muito leve.','6:20–7:00/km');
+addDay('2026-07-02','tempo','Progressiva Longa',10,'2 km fácil → 4 km moderado → 3 km limiar → 1 km fácil.','Fim: 4:48/km');
+addDay('2026-07-03','strength','Fortalecimento + Mobilidade',0,'Rotina completa + alongamento dinâmico pré-treino.','—');
+addDay('2026-07-04','easy','Rodagem',7,'Corrida continua leve com foco em cadência.','5:50–6:20/km');
+addDay('2026-07-05','long','Longão',15,'Corrida longa constante. Testa nutrição e hidratação.','5:50–6:10/km');
+
+// Semana 6 (06–12/jul)
+addDay('2026-07-06','rest','Descanso',0,'—','—');
+addDay('2026-07-07','interval','Intervalado 800m',9,'Aquecimento 2 km + 5×800m VO₂ + rec. 2:30 min + volta 2 km','800m: 4:20/km | Rec: 6:30/km');
+addDay('2026-07-08','recovery','Recuperação',5,'Corrida leve. Foco no relaxamento muscular.','6:20–7:00/km');
+addDay('2026-07-09','tempo','Tempo Run 5 km',9,'Aquecimento 2 km + 5 km ritmo limiar + volta 2 km.','5 km: 4:45–4:50/km');
+addDay('2026-07-10','strength','Fortalecimento',0,'Foco em glúteo e core. Aumenta carga progressivamente.','—');
+addDay('2026-07-11','easy','Rodagem',7,'Ritmo confortável, escuta o corpo.','5:50–6:20/km');
+addDay('2026-07-12','long','Longão com Final Rápido',16,'14 km fácil + 2 km em ritmo de prova meta (meta julho: sub-24:00).','Base: 5:50/km | Final: 4:45/km');
+
+// Semana 7 (13–19/jul)
+addDay('2026-07-13','rest','Descanso',0,'—','—');
+addDay('2026-07-14','fartlek','Fartlek Ondulado',9,'Aquecimento 2 km + 8×(1 min rápido / 1 min fácil) + 3 km moderado + 1 km fácil.','Rápido: 4:30/km | Moderado: 5:20/km');
+addDay('2026-07-15','recovery','Recuperação',5,'Corrida leve. Gelo em panturrilhas se precisar.','6:20–7:00/km');
+addDay('2026-07-16','tempo','Progressiva 10 km',10,'1 km fácil → 2 km moderado → 4 km limiar → 2 km forte → 1 km fácil.','Fim: 4:40/km');
+addDay('2026-07-17','strength','Fortalecimento + Mobilidade',0,'Rotina completa. Yoga de 10 min para flexibilidade.','—');
+addDay('2026-07-18','easy','Rodagem',7,'Corrida tranquila, presta atenção nos sinais do corpo.','5:50–6:20/km');
+addDay('2026-07-19','long','Longão',16,'Corrida longa em ritmo constante e confortável.','5:50–6:00/km');
+
+// Semana 8 (20–26/jul) - Semana de descarga
+addDay('2026-07-20','rest','Descanso',0,'Semana de descarga – volume reduzido.','—');
+addDay('2026-07-21','interval','Intervalado Curto Intenso',8,'Aquecimento 2 km + 8×400m VO₂ máx + rec. 75s + volta 2 km','400m: 4:15/km | Rec: 6:30/km');
+addDay('2026-07-22','recovery','Recuperação',4,'Corrida leve ou caminhada rápida de 30 min.','6:30–7:00/km');
+addDay('2026-07-23','tempo','Tempo Run',8,'Aquecimento 2 km + 4 km ritmo limiar + 2 km fácil.','4:45/km');
+addDay('2026-07-24','strength','Fortalecimento',0,'Rotina de manutenção. Foco em prevenção de lesões.','—');
+addDay('2026-07-25','easy','Rodagem Curta',5,'Corrida leve, pernas frescas para o longão.','5:50–6:20/km');
+addDay('2026-07-26','long','Longão Moderado',13,'Longão reduzido para semana de descarga.','5:50–6:10/km');
+
+// Semana 9 (27/jul – 02/ago)
+addDay('2026-07-27','rest','Descanso',0,'—','—');
+addDay('2026-07-28','fartlek','Fartlek Longo',10,'Aquecimento 2 km + 6×(2 min forte / 2 min fácil) + 3 km moderado.','Forte: 4:30/km | Moderado: 5:20/km');
+addDay('2026-07-29','recovery','Recuperação',5,'Corrida fácil de manutenção.','6:20–7:00/km');
+addDay('2026-07-30','tempo','Progressiva 12 km',12,'2 km fácil → 4 km moderado → 4 km limiar → 2 km fácil.','Limiar: 4:45/km');
+addDay('2026-07-31','strength','Fortalecimento + Mobilidade',0,'Rotina completa com ênfase em isquiotibiais e adutores.','—');
+addDay('2026-08-01','easy','Rodagem',7,'Corrida tranquila, foco em postura e respiração.','5:50–6:20/km');
+addDay('2026-08-02','long','Longão',17,'Maior longão da fase 2. Ritmo constante e confortável.','5:50–6:00/km');
+
+// Semana 10 (03–09/ago)
+addDay('2026-08-03','rest','Descanso',0,'—','—');
+addDay('2026-08-04','interval','Intervalado 1000m',10,'Aquecimento 2 km + 5×1000m VO₂ + rec. 3 min + volta 2 km','1000m: 4:20/km | Rec: 6:30/km');
+addDay('2026-08-05','recovery','Recuperação',5,'Corrida leve de recuperação.','6:20–7:00/km');
+addDay('2026-08-06','tempo','Simulado 5 km',9,'Aquecimento 2 km + 5 km em ritmo de prova (meta agosto: sub-23:00) + 2 km fácil.','5 km: 4:35/km');
+addDay('2026-08-07','strength','Fortalecimento',0,'Rotina completa. Inclui exercícios com banda elástica.','—');
+addDay('2026-08-08','easy','Rodagem',7,'Corrida tranquila, avalia sensação das pernas pós-simulado.','5:50–6:20/km');
+addDay('2026-08-09','long','Longão com Variações',17,'15 km base + 2 km em ritmo moderado/limiar.','Base: 5:50/km | Fim: 4:50/km');
+
+// ─── FASE 3: DESENVOLVIMENTO (10/ago – 20/set) ───
+
+// Semana 11 (10–16/ago)
+addDay('2026-08-10','rest','Descanso / Força',0,'Início da Fase 3 – desenvolvimento de velocidade.','—');
+addDay('2026-08-11','fartlek','Fartlek Intenso',10,'Aquecimento 2 km + 10×(1 min máximo / 2 min fácil) + 2 km fácil.','Máximo: 4:15/km | Fácil: 6:00/km');
+addDay('2026-08-12','recovery','Recuperação',6,'Corrida fácil de recuperação ativa.','6:20–7:00/km');
+addDay('2026-08-13','tempo','Tempo Run 6 km',10,'Aquecimento 2 km + 6 km ritmo limiar + 2 km fácil.','6 km: 4:45/km');
+addDay('2026-08-14','strength','Fortalecimento + Mobilidade',0,'Aumenta volume de fortalecimento. 4 séries por exercício.','—');
+addDay('2026-08-15','easy','Rodagem',8,'Corrida tranquila com foco em eficiência de movimento.','5:50–6:20/km');
+addDay('2026-08-16','long','Longão',18,'Mais longa da fase 3. Últimos 3 km em ritmo moderado.','Base: 5:50/km | Fim: 5:30/km');
+
+// Semana 12 (17–23/ago)
+addDay('2026-08-17','rest','Descanso',0,'—','—');
+addDay('2026-08-18','interval','Intervalado 600m',10,'Aquecimento 2 km + 7×600m VO₂ + rec. 2 min + volta 2 km','600m: 4:15/km | Rec: 6:30/km');
+addDay('2026-08-19','recovery','Recuperação',5,'Corrida leve. Avalia sinais de fadiga acumulada.','6:20–7:00/km');
+addDay('2026-08-20','tempo','Progressiva Forte',11,'2 km fácil → 3 km moderado → 4 km limiar → 2 km forte (sub-4:30)','Pico: sub 4:30/km');
+addDay('2026-08-21','strength','Fortalecimento',0,'Rotina completa com agachamento e afundo com peso.','—');
+addDay('2026-08-22','easy','Rodagem',8,'Corrida tranquila.','5:50–6:20/km');
+addDay('2026-08-23','long','Longão Intervalado',18,'10 km fácil + 4×1km em ritmo moderado-forte + 4 km fácil.','Km forte: 5:00/km');
+
+// Semana 13 (24–30/ago) - Descarga
+addDay('2026-08-24','rest','Descanso',0,'Semana de descarga estratégica.','—');
+addDay('2026-08-25','interval','Intervalado Curto',8,'Aquecimento 2 km + 6×400m VO₂ + rec. 90s + volta 2 km','400m: 4:10/km | Rec: 6:30/km');
+addDay('2026-08-26','recovery','Recuperação',5,'Corrida super leve.','6:30–7:00/km');
+addDay('2026-08-27','tempo','Tempo Run',8,'Aquecimento 2 km + 4 km ritmo limiar + 2 km fácil.','4:43/km');
+addDay('2026-08-28','strength','Fortalecimento Leve',0,'Volume reduzido. Foco em mobilidade e flexibilidade.','—');
+addDay('2026-08-29','easy','Rodagem Curta',6,'Corrida tranquila.','5:50–6:20/km');
+addDay('2026-08-30','long','Longão Moderado',14,'Longão reduzido. Ritmo confortável.','5:50–6:10/km');
+
+// Semana 14 (31/ago – 06/set)
+addDay('2026-08-31','rest','Descanso',0,'—','—');
+addDay('2026-09-01','fartlek','Fartlek Específico',10,'Aquecimento 2 km + 5×(3 min ritmo 5km / 2 min fácil) + 2 km fácil.','Ritmo 5km: 4:20/km | Fácil: 6:00/km');
+addDay('2026-09-02','recovery','Recuperação',6,'Corrida leve. Foco em respiração e postura.','6:20–7:00/km');
+addDay('2026-09-03','tempo','Simulado 5 km',9,'Aquecimento 2 km + 5 km em ritmo meta setembro (sub-22:00) + 2 km fácil.','5 km: 4:20/km');
+addDay('2026-09-04','strength','Fortalecimento + Mobilidade',0,'Rotina completa. Enfatiza core e estabilidade do tornozelo.','—');
+addDay('2026-09-05','easy','Rodagem',8,'Corrida fácil.','5:50–6:20/km');
+addDay('2026-09-06','long','Longão Forte',18,'15 km base + 3 km progressivo até ritmo moderado-forte.','Base: 5:40/km | Fim: 5:00/km');
+
+// Semana 15 (07–13/set)
+addDay('2026-09-07','rest','Descanso',0,'—','—');
+addDay('2026-09-08','interval','Intervalado 1200m',11,'Aquecimento 2 km + 5×1200m VO₂ + rec. 3:30 min + volta 2 km','1200m: 4:15/km | Rec: 6:30/km');
+addDay('2026-09-09','recovery','Recuperação',6,'Corrida leve de recuperação.','6:20–7:00/km');
+addDay('2026-09-10','tempo','Progressiva Longa',12,'2 km fácil → 3 km moderado → 5 km limiar → 2 km fácil','Limiar: 4:42/km');
+addDay('2026-09-11','strength','Fortalecimento',0,'Rotina completa. Adiciona step-up e single-leg squat.','—');
+addDay('2026-09-12','easy','Rodagem',8,'Corrida tranquila.','5:50–6:20/km');
+addDay('2026-09-13','long','Longão Longo',19,'Maior longão de toda a temporada. Ritmo muito confortável.','5:40–5:50/km');
+
+// Semana 16 (14–20/set)
+addDay('2026-09-14','rest','Descanso',0,'—','—');
+addDay('2026-09-15','fartlek','Fartlek de Prova',10,'Aquecimento 2 km + 6×(2 min ritmo prova / 2 min fácil) + 2 km fácil.','Ritmo prova: 4:00/km | Fácil: 6:00/km');
+addDay('2026-09-16','recovery','Recuperação',6,'Corrida fácil.','6:20–7:00/km');
+addDay('2026-09-17','tempo','Tempo Run 8 km',12,'Aquecimento 2 km + 8 km ritmo limiar + 2 km fácil.','8 km: 4:40/km');
+addDay('2026-09-18','strength','Fortalecimento + Mobilidade',0,'Rotina completa. Enfatiza estabilidade e prevenção.','—');
+addDay('2026-09-19','easy','Rodagem',8,'Corrida tranquila.','5:50–6:20/km');
+addDay('2026-09-20','long','Longão Final Fase 3',18,'Finalizando a fase de desenvolvimento. Últimos 4 km progressivos.','Base: 5:40/km | Fim: 4:55/km');
+
+// ─── FASE 4: ESPECÍFICA PARA 5 KM (21/set – 01/nov) ───
+
+// Semana 17 (21–27/set)
+addDay('2026-09-21','rest','Descanso / Força',0,'Início da fase específica para o 5 km.','—');
+addDay('2026-09-22','interval','Intervalado 400m Intenso',10,'Aquecimento 2 km + 10×400m VO₂ máx + rec. 90s + volta 2 km','400m: 4:05/km | Rec: 6:00/km');
+addDay('2026-09-23','recovery','Recuperação',6,'Corrida leve.','6:20–7:00/km');
+addDay('2026-09-24','tempo','Simulado 5 km Meta',10,'Aquecimento 2 km + 5 km em ritmo de prova (meta: sub-22:00) + 3 km fácil.','5 km: 4:20/km');
+addDay('2026-09-25','strength','Fortalecimento + Mobilidade',0,'Rotina focada em potência de corrida: agachamento explosivo, step-up.','—');
+addDay('2026-09-26','easy','Rodagem',8,'Corrida fácil.','5:40–6:00/km');
+addDay('2026-09-27','long','Longão',18,'Corrida longa com 5 km centrais em ritmo moderado-forte.','Base: 5:40/km | Meio: 5:00/km');
+
+// Semana 18 (28/set – 04/out)
+addDay('2026-09-28','rest','Descanso',0,'—','—');
+addDay('2026-09-29','fartlek','Fartlek 5 km',10,'Aquecimento 2 km + 8×(90s ritmo prova / 90s fácil) + 2 km fácil.','Ritmo prova: 4:00/km | Fácil: 5:50/km');
+addDay('2026-09-30','recovery','Recuperação',6,'Corrida leve.','6:20–7:00/km');
+addDay('2026-10-01','tempo','Progressiva Específica',12,'2 km fácil → 4 km moderado → 4 km limiar → 2 km ritmo prova','Fim: 4:00/km');
+addDay('2026-10-02','strength','Fortalecimento',0,'Rotina completa. Foco em explosão e potência.','—');
+addDay('2026-10-03','easy','Rodagem',8,'Corrida fácil com aceleradas de 30s.','5:40–6:00/km');
+addDay('2026-10-04','long','Longão com Simulado',18,'12 km fácil + 5 km ritmo meta (sub-21:00) + 1 km volta.','5 km: 4:10/km');
+
+// Semana 19 (05–11/out)
+addDay('2026-10-05','rest','Descanso',0,'—','—');
+addDay('2026-10-06','interval','Intervalado 300m',10,'Aquecimento 2 km + 12×300m máximo + rec. 75s + volta 2 km','300m: 3:55–4:00/km | Rec: 6:00/km');
+addDay('2026-10-07','recovery','Recuperação',6,'Corrida leve. Gelo se houver dor muscular.','6:20–7:00/km');
+addDay('2026-10-08','tempo','Tempo Run 5 km',10,'Aquecimento 2 km + 5 km ritmo de prova + 3 km fácil.','5 km: 4:05/km');
+addDay('2026-10-09','strength','Fortalecimento + Mobilidade',0,'Rotina completa. Adiciona trabalho de skip e pliometria leve.','—');
+addDay('2026-10-10','easy','Rodagem',8,'Corrida tranquila.','5:40–6:00/km');
+addDay('2026-10-11','long','Longão',17,'Ritmo confortável. Não forca. Foco em terminar bem.','5:40–5:50/km');
+
+// Semana 20 (12–18/out) - Descarga
+addDay('2026-10-12','rest','Descanso',0,'Semana de descarga antes do bloco final.','—');
+addDay('2026-10-13','fartlek','Fartlek Curto',9,'Aquecimento 2 km + 6×(2 min ritmo prova / 2 min fácil) + 2 km fácil.','Ritmo prova: 4:00/km | Fácil: 5:50/km');
+addDay('2026-10-14','recovery','Recuperação',5,'Corrida super leve.','6:30–7:00/km');
+addDay('2026-10-15','tempo','Simulado 5 km (meta: sub-21:00)',10,'Aquecimento 2 km + 5 km simulado + 3 km fácil.','5 km: 4:10/km');
+addDay('2026-10-16','strength','Fortalecimento Leve',0,'Volume reduzido. Mobilidade e ativação muscular.','—');
+addDay('2026-10-17','easy','Rodagem Curta',6,'Corrida leve, pernas frescas.','5:40–6:00/km');
+addDay('2026-10-18','long','Longão Reduzido',14,'Longão mais curto para semana de descarga.','5:40–5:50/km');
+
+// Semana 21 (19–25/out)
+addDay('2026-10-19','rest','Descanso',0,'—','—');
+addDay('2026-10-20','interval','Intervalado 1km',12,'Aquecimento 2 km + 6×1 km VO₂ máx + rec. 3 min + volta 2 km','1 km: 4:05/km | Rec: 6:00/km');
+addDay('2026-10-21','recovery','Recuperação',6,'Corrida leve.','6:20–7:00/km');
+addDay('2026-10-22','tempo','Progressiva Final',12,'2 km fácil → 3 km moderado → 5 km limiar → 2 km ritmo prova.','Pico: 4:00/km');
+addDay('2026-10-23','strength','Fortalecimento + Mobilidade',0,'Última semana de fortalecimento completo antes do polimento.','—');
+addDay('2026-10-24','easy','Rodagem',8,'Corrida tranquila.','5:40–6:00/km');
+addDay('2026-10-25','long','Longão',17,'Longão com 3 km finais em ritmo limiar.','Base: 5:40/km | Fim: 4:42/km');
+
+// Semana 22 (26/out – 01/nov)
+addDay('2026-10-26','rest','Descanso',0,'—','—');
+addDay('2026-10-27','fartlek','Fartlek Final Fase 4',10,'Aquecimento 2 km + 5×(2 min abaixo do ritmo prova / 2 min fácil) + 2 km fácil.','Forte: 3:55/km | Fácil: 5:50/km');
+addDay('2026-10-28','recovery','Recuperação',6,'Corrida leve de manutenção.','6:20–7:00/km');
+addDay('2026-10-29','tempo','Simulado 5 km (meta: sub-20:30)',10,'Aquecimento 2 km + 5 km simulado + 3 km fácil.','5 km: 4:06/km');
+addDay('2026-10-30','strength','Fortalecimento Leve',0,'Reduz volume. Foco em ativação e prevenção.','—');
+addDay('2026-10-31','easy','Rodagem',7,'Corrida leve.','5:40–6:00/km');
+addDay('2026-11-01','long','Último Longão da Fase 4',16,'Finaliza fase específica. Ritmo confortável.','5:40–5:50/km');
+
+// ─── FASE 5: POLIMENTO (02/nov – 15/nov) ───
+
+// Semana 23 (02–08/nov)
+addDay('2026-11-02','rest','Descanso / Polimento',0,'Início do polimento. Reduz volume, mantém intensidade.','—');
+addDay('2026-11-03','interval','Intervalado Curto Vivo',8,'Aquecimento 2 km + 6×400m no ritmo da prova + rec. 90s + volta 2 km','400m: 4:00/km | Rec: 6:00/km');
+addDay('2026-11-04','recovery','Recuperação Fácil',5,'Corrida muito leve, pernas precisam de descanso.','6:20–7:00/km');
+addDay('2026-11-05','tempo','Simulado Curto',8,'Aquecimento 2 km + 4 km ritmo prova + 2 km fácil. Testa equipamento da prova.','4 km: 4:00/km');
+addDay('2026-11-06','strength','Ativação + Mobilidade',0,'Rotina leve de ativação. Sem sobrecarga. Foco em mobilidade de quadril.','—');
+addDay('2026-11-07','easy','Rodagem Leve',5,'Corrida fácil, pernas frescas. Últimos strides ao final (6×100m).','6:00/km → strides 3:30/km');
+addDay('2026-11-08','long','Longão Curto de Polimento',12,'Corrida longa reduzida. Ritmo confortável. Últimos 2 km moderados.','5:40–5:50/km');
+
+// Semana 24 (09–15/nov) - SEMANA DA PROVA
+addDay('2026-11-09','rest','Descanso Total',0,'Semana da prova. Descansa hoje. Hidratação e alimentação adequadas.','—');
+addDay('2026-11-10','easy','Rodagem Leve c/ Strides',6,'Corrida leve + 6×100m strides ao final. Sente a velocidade, não cansa.','Fácil: 6:00/km | Strides: 3:30/km');
+addDay('2026-11-11','recovery','Corrida Suave',4,'30 min super suave. Última corrida de manutenção.','6:30–7:00/km');
+addDay('2026-11-12','strength','Ativação Leve',0,'10 min de mobilidade + ativação glúteo + core leve. Sem esforço.','—');
+addDay('2026-11-13','rest','Descanso',0,'Descansa! Prepara o material, o tênis, a roupa de corrida.','—');
+addDay('2026-11-14','easy','Aquecimento Pré-prova',3,'15 min de caminhada rápida + 3 km super leve + 4×50m aceleradas. Prepara o corpo.','Super leve: 6:30/km');
+addDay('2026-11-15','race','🏁 PROVA 5 KM',5,'DIA DA PROVA! Meta: menos de 20 minutos. Pace alvo: 3:59/km. Vai em frente, Vinícius! 💪🔥','META: 3:59/km');
+
+// ===================================================
+// APP STATE
+// ===================================================
+let state = {
+  completedWorkouts: {}, // { 'YYYY-MM-DD': { done: bool, distance: num, time: str, pace: str, feel: num, notes: str } }
+  theme: 'dark',
+  streak: 0,
+  streakRecord: 0,
+};
+
+function loadState() {
+  const saved = localStorage.getItem('runtrack_state_v1');
+  if (saved) {
+    try {
+      const parsed = JSON.parse(saved);
+      state = { ...state, ...parsed };
+    } catch(e) {}
+  }
+  document.documentElement.setAttribute('data-theme', state.theme || 'dark');
+  updateThemeBtn();
+}
+
+function saveState() {
+  localStorage.setItem('runtrack_state_v1', JSON.stringify(state));
+}
+
+// ===================================================
+// COUNTDOWN
+// ===================================================
+const RACE_DATE = new Date('2026-11-15T09:00:00');
+const START_DATE = new Date('2026-05-31T00:00:00');
+
+function updateCountdown() {
+  const now = new Date();
+  const diff = RACE_DATE - now;
+  if (diff <= 0) {
+    document.getElementById('cdDays').textContent = '🏁';
+    document.getElementById('cdHours').textContent = '0';
+    document.getElementById('cdMins').textContent = '0';
+    document.getElementById('cdSecs').textContent = '0';
+    return;
+  }
+  const days = Math.floor(diff / 86400000);
+  const hours = Math.floor((diff % 86400000) / 3600000);
+  const mins = Math.floor((diff % 3600000) / 60000);
+  const secs = Math.floor((diff % 60000) / 1000);
+  document.getElementById('cdDays').textContent = days;
+  document.getElementById('cdHours').textContent = String(hours).padStart(2,'0');
+  document.getElementById('cdMins').textContent = String(mins).padStart(2,'0');
+  document.getElementById('cdSecs').textContent = String(secs).padStart(2,'0');
+}
+
+function updateSeasonProgress() {
+  const now = new Date();
+  const total = RACE_DATE - START_DATE;
+  const elapsed = Math.max(0, now - START_DATE);
+  const pct = Math.min(100, Math.round(elapsed / total * 100));
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressPct').textContent = pct + '%';
+}
+
+// ===================================================
+// DATE HELPERS
+// ===================================================
+function dateStr(d) {
+  return d.toISOString().slice(0,10);
+}
+function parseDate(str) {
+  const [y,m,d] = str.split('-').map(Number);
+  return new Date(y,m-1,d);
+}
+function todayStr() { return dateStr(new Date()); }
+
+// ===================================================
+// STATS
+// ===================================================
+function computeStats() {
+  const today = todayStr();
+  let done = 0, pending = 0, kmDone = 0, kmPlan = 0;
+  for (const [date, training] of Object.entries(PLAN)) {
+    if (training.type === 'rest' || training.type === 'strength') continue;
+    const planKm = training.km || 0;
+    kmPlan += planKm;
+    const entry = state.completedWorkouts[date];
+    if (entry && entry.done) {
+      done++;
+      kmDone += (entry.distance || planKm);
+    } else if (date <= today) {
+      // past day, not done
+    } else {
+      pending++;
+    }
+  }
+  // count all non-rest pending
+  pending = Object.values(PLAN).filter(t =>
+    (t.type !== 'rest' && t.type !== 'strength') &&
+    !Object.entries(state.completedWorkouts).find(([d,e]) => e.done && PLAN[d] === t)
+  ).length - done;
+  pending = Math.max(0, pending);
+
+  const total = Object.values(PLAN).filter(t => t.type !== 'rest' && t.type !== 'strength').length;
+  const pct = total ? Math.round(done/total*100) : 0;
+
+  document.getElementById('statDone').textContent = done;
+  document.getElementById('statPending').textContent = pending;
+  document.getElementById('statKmDone').textContent = Math.round(kmDone);
+  document.getElementById('statKmPlan').textContent = Math.round(kmPlan);
+  document.getElementById('statPct').textContent = pct + '% concluído';
+
+  // Streak
+  computeStreak();
+  document.getElementById('streakNum').textContent = state.streak;
+  document.getElementById('streakRecord').textContent = state.streakRecord;
+
+  // Projection
+  updateProjection();
+}
+
+function computeStreak() {
+  let streak = 0;
+  const today = new Date();
+  for (let i = 0; i < 365; i++) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    const ds = dateStr(d);
+    const plan = PLAN[ds];
+    if (!plan || plan.type === 'rest') continue; // skip rest days
+    if (plan.type === 'strength') continue;
+    const entry = state.completedWorkouts[ds];
+    if (entry && entry.done) {
+      streak++;
+    } else {
+      break;
+    }
+  }
+  state.streak = streak;
+  if (streak > (state.streakRecord || 0)) state.streakRecord = streak;
+}
+
+function updateProjection() {
+  // Simple projection based on current pace data + improvement curve
+  const totalWorkouts = Object.values(state.completedWorkouts).filter(e => e.done && e.pace).length;
+  // Base: 4:58/km for 5km → 24:50
+  let basePaceSeconds = 4*60+58;
+  // Each 10 workouts completed reduces by ~5s/km (conservative estimate)
+  const improvement = Math.min(60, totalWorkouts * 0.5); // max 60s improvement
+  const projPace = basePaceSeconds - improvement;
+  const projTime = projPace * 5;
+  const mins = Math.floor(projTime / 60);
+  const secs = Math.round(projTime % 60);
+  document.getElementById('projTime').textContent = `${mins}:${String(secs).padStart(2,'0')}`;
+
+  const goalSecs = 20 * 60;
+  const diffSecs = projTime - goalSecs;
+  const el = document.getElementById('projDelta');
+  if (diffSecs > 120) {
+    const dm = Math.floor(diffSecs/60);
+    const ds = Math.round(diffSecs%60);
+    el.className = 'proj-delta behind';
+    el.textContent = `⏱ ${dm}:${String(ds).padStart(2,'0')} acima da meta`;
+  } else if (diffSecs > 0) {
+    const dm = Math.floor(diffSecs/60);
+    const ds = Math.round(diffSecs%60);
+    el.className = 'proj-delta close';
+    el.textContent = `🔥 ${dm}:${String(ds).padStart(2,'0')} acima — quase lá!`;
+  } else {
+    el.className = 'proj-delta achieved';
+    el.textContent = '✅ Meta atingida! Vai voar na prova!';
+  }
+}
+
+// ===================================================
+// PHASES
+// ===================================================
+const PHASES = [
+  { name: 'Fase 1 – Retorno',        start: '2026-05-31', end: '2026-06-28', km: '20–30', color: '#4da6ff' },
+  { name: 'Fase 2 – Base Aeróbica',  start: '2026-06-29', end: '2026-08-09', km: '30–40', color: '#00e5a0' },
+  { name: 'Fase 3 – Desenvolvimento',start: '2026-08-10', end: '2026-09-20', km: '35–45', color: '#ffd166' },
+  { name: 'Fase 4 – Específica 5km', start: '2026-09-21', end: '2026-11-01', km: '40–50', color: '#ff8c42' },
+  { name: 'Fase 5 – Polimento',      start: '2026-11-02', end: '2026-11-15', km: '20–30', color: '#ff4d6d' },
+];
+
+function renderPhases() {
+  const today = todayStr();
+  const html = PHASES.map(p => {
+    const isCurrent = today >= p.start && today <= p.end;
+    const isDone = today > p.end;
+    let cls = '';
+    if (isCurrent) cls = 'current';
+    else if (isDone) cls = 'done';
+    const startFmt = formatDateShort(p.start);
+    const endFmt = formatDateShort(p.end);
+    return `<div class="phase-item ${cls}">
+      <div class="phase-dot" style="background:${isCurrent || isDone ? p.color : ''}"></div>
+      <div>
+        <div class="phase-name">${p.name}</div>
+        <div class="phase-dates">${startFmt} – ${endFmt} · ${p.km} km/sem</div>
+      </div>
+      ${isCurrent ? '<div class="phase-badge">ATUAL</div>' : ''}
+      ${isDone ? '<span style="font-size:14px">✅</span>' : ''}
+    </div>`;
+  }).join('');
+  document.getElementById('phaseList').innerHTML = html;
+}
+
+const MONTHLY_TARGETS = [
+  { month: 'Julho', target: '5km sub 24:00', date: '2026-07-31' },
+  { month: 'Agosto', target: '5km sub 23:00', date: '2026-08-31' },
+  { month: 'Setembro', target: '5km sub 22:00', date: '2026-09-30' },
+  { month: 'Outubro', target: '5km sub 21:00', date: '2026-10-31' },
+  { month: 'Novembro', target: '5km sub 20:00 🏆', date: '2026-11-15' },
+];
+
+function renderTargets() {
+  const today = todayStr();
+  const html = MONTHLY_TARGETS.map(t => {
+    const isPast = today > t.date;
+    const isCurrent = today <= t.date;
+    const status = isPast ? '✅' : (isCurrent ? '🎯' : '⏳');
+    return `<div class="target-item">
+      <div class="target-month">${t.month}</div>
+      <div class="target-goal" style="font-family:var(--font-mono)">${t.target}</div>
+      <div class="target-status">${status}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('targetList').innerHTML = html;
+}
+
+// ===================================================
+// CALENDAR
+// ===================================================
+const MONTHS = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const WEEKDAYS = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+
+function formatDateShort(str) {
+  const d = parseDate(str);
+  return `${d.getDate()}/${MONTHS[d.getMonth()].slice(0,3)}`;
+}
+
+function renderCalendar() {
+  const calMonths = [
+    { year: 2026, month: 4 }, // maio (0-indexed)
+    { year: 2026, month: 5 },
+    { year: 2026, month: 6 },
+    { year: 2026, month: 7 },
+    { year: 2026, month: 8 },
+    { year: 2026, month: 9 },
+    { year: 2026, month: 10 },
+  ];
+  const today = todayStr();
+  let html = '';
+  for (const { year, month } of calMonths) {
+    html += renderMonth(year, month, today);
+  }
+  document.getElementById('calendarContent').innerHTML = html;
+}
+
+function renderMonth(year, month, today) {
+  const firstDay = new Date(year, month, 1);
+  const lastDay = new Date(year, month+1, 0);
+  const startWd = firstDay.getDay();
+  const monthName = MONTHS[month];
+
+  // Count workouts and km for this month
+  let monthDone = 0, monthKm = 0;
+  for (let d = 1; d <= lastDay.getDate(); d++) {
+    const ds = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const entry = state.completedWorkouts[ds];
+    const plan = PLAN[ds];
+    if (plan && plan.type !== 'rest' && plan.type !== 'strength' && entry && entry.done) {
+      monthDone++;
+      monthKm += (entry.distance || plan.km || 0);
+    }
+  }
+
+  let html = `<div class="calendar-month">
+    <div class="month-header">
+      <div class="month-title">${monthName}</div>
+      <div class="month-stats"><span>${monthDone}</span> treinos · <span>${Math.round(monthKm)}</span> km</div>
+    </div>
+    <div class="weekday-row">${WEEKDAYS.map(w => `<div class="weekday-label">${w}</div>`).join('')}</div>
+    <div class="cal-grid">`;
+
+  // Empty cells
+  for (let i = 0; i < startWd; i++) html += '<div class="cal-day empty"></div>';
+
+  for (let d = 1; d <= lastDay.getDate(); d++) {
+    const ds = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const plan = PLAN[ds];
+    const entry = state.completedWorkouts[ds];
+    const isDone = entry && entry.done;
+    const isToday = ds === today;
+    const isPast = ds < today;
+
+    let cls = 'cal-day';
+    if (isToday) cls += ' today';
+    if (isPast && !isToday) cls += ' past-day';
+    if (isDone) cls += ' done-day';
+
+    if (plan) {
+      const t = TYPES[plan.type] || TYPES.rest;
+      cls += ` ${t.cls}`;
+      const km = plan.km > 0 ? `<div class="day-km">${plan.km}km</div>` : '';
+      const checkCls = isDone ? 'day-check done' : 'day-check';
+      const checkIcon = isDone ? '✓' : '';
+      html += `<div class="${cls}" onclick="openDayModal('${ds}')">
+        <div class="day-num">${d}</div>
+        <div class="day-emoji">${t.emoji}</div>
+        <div class="day-type">${t.label}</div>
+        ${km}
+        <div class="${checkCls}">${checkIcon}</div>
+      </div>`;
+    } else {
+      html += `<div class="${cls}"><div class="day-num">${d}</div></div>`;
+    }
+  }
+
+  html += '</div></div>';
+  return html;
+}
+
+// ===================================================
+// MODAL
+// ===================================================
+function openDayModal(dateStr) {
+  const plan = PLAN[dateStr];
+  if (!plan) return;
+  const t = TYPES[plan.type];
+  const entry = state.completedWorkouts[dateStr] || {};
+  const d = parseDate(dateStr);
+  const dayName = WEEKDAYS[d.getDay()];
+  const dateFormatted = `${dayName}, ${d.getDate()} de ${MONTHS[d.getMonth()]}`;
+  const isDone = entry.done;
+
+  let html = `
+    <div class="modal-handle"></div>
+    <div class="modal-title">${t.emoji} ${t.label}</div>
+    <div class="modal-subtitle">${dateFormatted} · ${plan.km > 0 ? plan.km + ' km planejados' : 'Sem corrida'}</div>
+    <div class="training-detail">
+      <h4>${plan.desc}</h4>
+      <p>${plan.detail}</p>
+      ${plan.pace ? `<div class="pace-info">🎯 Pace: ${plan.pace}</div>` : ''}
+    </div>
+  `;
+
+  if (plan.type !== 'rest') {
+    html += `
+    <div class="form-group">
+      <label class="form-label">Distância realizada (km)</label>
+      <input type="number" step="0.1" class="form-input" id="m_distance" value="${entry.distance || ''}" placeholder="${plan.km || '0'}">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Tempo</label>
+        <input type="text" class="form-input" id="m_time" value="${entry.time || ''}" placeholder="00:00:00">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Pace médio</label>
+        <input type="text" class="form-input" id="m_pace" value="${entry.pace || ''}" placeholder="5:00/km">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Sensação (1–10): <span id="feelVal">${entry.feel || 7}</span></label>
+      <input type="range" min="1" max="10" class="feel-slider" id="m_feel" value="${entry.feel || 7}" oninput="document.getElementById('feelVal').textContent=this.value">
+      <div class="feel-labels"><span>😫 Péssimo</span><span>😐 Ok</span><span>🔥 Ótimo</span></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Observações</label>
+      <textarea class="form-input" id="m_notes" rows="3" placeholder="Como foi o treino?">${entry.notes || ''}</textarea>
+    </div>
+    <button class="btn-primary" onclick="saveWorkout('${dateStr}')">${isDone ? '💾 Atualizar' : '✅ Marcar como Concluído'}</button>
+    ${isDone ? `<button class="btn-secondary" onclick="unmarkWorkout('${dateStr}')">↩ Desmarcar</button>` : ''}
+    `;
+  } else {
+    html += `<div style="text-align:center;font-size:48px;margin:20px 0">😴</div>
+    <p style="text-align:center;color:var(--text2);font-size:14px">Dia de descanso. Recupera bem!</p>`;
+  }
+
+  document.getElementById('modal').innerHTML = html;
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(e) {
+  if (e && e.target !== document.getElementById('modalOverlay')) return;
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function saveWorkout(ds) {
+  const distance = parseFloat(document.getElementById('m_distance').value) || (PLAN[ds]?.km || 0);
+  const time = document.getElementById('m_time').value.trim();
+  const pace = document.getElementById('m_pace').value.trim();
+  const feel = parseInt(document.getElementById('m_feel').value) || 7;
+  const notes = document.getElementById('m_notes').value.trim();
+  state.completedWorkouts[ds] = { done: true, distance, time, pace, feel, notes };
+  saveState();
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+  computeStats();
+  renderCalendar();
+  checkAchievements();
+  showToast('Treino registrado! 🔥', 'success');
+}
+
+function unmarkWorkout(ds) {
+  if (state.completedWorkouts[ds]) {
+    state.completedWorkouts[ds].done = false;
+  }
+  saveState();
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+  computeStats();
+  renderCalendar();
+  showToast('Treino desmarcado.', '');
+}
+
+// ===================================================
+// CHARTS
+// ===================================================
+function renderKmChart() {
+  const canvas = document.getElementById('kmChart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.offsetWidth;
+  const H = 160;
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  canvas.style.height = H + 'px';
+  ctx.scale(dpr, dpr);
+
+  // Gather weekly km data
+  const weeks = [];
+  let cur = new Date('2026-05-31');
+  const end = new Date('2026-11-15');
+  while (cur <= end) {
+    const weekStart = new Date(cur);
+    let planKm = 0, doneKm = 0;
+    for (let i = 0; i < 7; i++) {
+      const ds = dateStr(new Date(cur.getTime() + i * 86400000));
+      const plan = PLAN[ds];
+      if (plan) {
+        planKm += plan.km || 0;
+        const entry = state.completedWorkouts[ds];
+        if (entry && entry.done) doneKm += (entry.distance || plan.km || 0);
+      }
+    }
+    weeks.push({ planKm, doneKm });
+    cur.setDate(cur.getDate() + 7);
+  }
+
+  const maxKm = Math.max(...weeks.map(w => w.planKm), 10);
+  const barW = (W - 32) / weeks.length;
+  const barGap = Math.max(1, barW * 0.15);
+  const chartH = H - 30;
+
+  // Grid lines
+  ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--border').trim();
+  ctx.lineWidth = 0.5;
+  for (let i = 0; i <= 4; i++) {
+    const y = 8 + chartH * (1 - i/4);
+    ctx.beginPath(); ctx.moveTo(16, y); ctx.lineTo(W-16, y); ctx.stroke();
+    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--text3').trim();
+    ctx.font = '9px DM Sans'; ctx.textAlign = 'right';
+    ctx.fillText(Math.round(maxKm * i/4), 14, y + 3);
+  }
+
+  weeks.forEach((w, i) => {
+    const x = 16 + i * barW + barGap;
+    const bw = Math.max(2, barW - barGap * 2);
+    // Plan bar (dimmed)
+    const ph = (w.planKm / maxKm) * chartH;
+    ctx.fillStyle = 'rgba(255,255,255,0.06)';
+    ctx.beginPath();
+    ctx.roundRect(x, 8 + chartH - ph, bw, ph, [3,3,0,0]);
+    ctx.fill();
+    // Done bar
+    if (w.doneKm > 0) {
+      const dh = (w.doneKm / maxKm) * chartH;
+      ctx.fillStyle = '#00e5a0';
+      ctx.beginPath();
+      ctx.roundRect(x, 8 + chartH - dh, bw, dh, [3,3,0,0]);
+      ctx.fill();
+    }
+  });
+
+  ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--text3').trim();
+  ctx.font = '9px DM Sans'; ctx.textAlign = 'center';
+  const labels = ['Jun','Jul','Ago','Set','Out','Nov'];
+  [3,7,11,16,20,24].forEach((wi, li) => {
+    if (wi < weeks.length) {
+      const x = 16 + wi * barW + barW/2;
+      ctx.fillText(labels[li], x, H - 4);
+    }
+  });
+}
+
+// ===================================================
+// ZONES TABLE
+// ===================================================
+function renderZones() {
+  const zones = [
+    { name: '🟢 Recuperação', pace: '6:20–7:00/km', use: 'Após longos e intervalados', color: '#00e5a0', pct: 30 },
+    { name: '🔵 Fácil', pace: '5:50–6:20/km', use: 'Rodagem, base aeróbica', color: '#4da6ff', pct: 50 },
+    { name: '🟣 Moderado', pace: '5:20–5:50/km', use: 'Progressivas, fartlek', color: '#b17fff', pct: 65 },
+    { name: '🟠 Limiar', pace: '4:45–5:00/km', use: 'Tempo run, ritmo de corrida', color: '#ff8c42', pct: 80 },
+    { name: '🔴 VO₂ Máx', pace: '4:10–4:35/km', use: 'Intervalados, repetições', color: '#ff4d6d', pct: 95 },
+    { name: '🏁 Ritmo Prova', pace: '3:59/km', use: 'Simulados e prova dia 15/11', color: '#ffd166', pct: 100 },
+  ];
+  const html = zones.map(z => `<tr>
+    <td><div class="zone-name" style="color:${z.color}">${z.name}</div></td>
+    <td style="font-family:var(--font-mono);font-size:12px">${z.pace}</td>
+    <td><div style="font-size:11px;color:var(--text2)">${z.use}</div>
+      <div class="zone-bar" style="background:linear-gradient(90deg,${z.color},transparent);width:${z.pct}%;max-width:100%"></div>
+    </td>
+  </tr>`).join('');
+  document.getElementById('zonesBody').innerHTML = html;
+}
+
+// ===================================================
+// WEEKLY & MONTHLY SUMMARY
+// ===================================================
+function renderWeeklySummary() {
+  const weeks = [];
+  let cur = new Date('2026-05-31');
+  const end = new Date('2026-11-15');
+  while (cur <= end) {
+    const weekStart = new Date(cur);
+    let planKm = 0, doneKm = 0, doneCount = 0;
+    for (let i = 0; i < 7; i++) {
+      const ds = dateStr(new Date(cur.getTime() + i * 86400000));
+      const plan = PLAN[ds];
+      if (plan) {
+        planKm += plan.km || 0;
+        const entry = state.completedWorkouts[ds];
+        if (entry && entry.done) { doneKm += (entry.distance || plan.km || 0); doneCount++; }
+      }
+    }
+    weeks.push({ start: dateStr(weekStart), planKm, doneKm, doneCount });
+    cur.setDate(cur.getDate() + 7);
+  }
+  const maxKm = Math.max(...weeks.map(w => w.planKm));
+  const html = weeks.slice(0, 10).map((w, i) => {
+    const pct = maxKm ? (w.planKm / maxKm * 100) : 0;
+    const donePct = w.planKm ? (w.doneKm / w.planKm * 100) : 0;
+    const d = parseDate(w.start);
+    const label = `S${i+1} · ${d.getDate()}/${d.getMonth()+1}`;
+    return `<div class="week-bar-wrap">
+      <div class="week-bar-label">${label}</div>
+      <div class="week-bar-track">
+        <div class="week-bar-fill" style="width:${Math.min(100,pct)}%;opacity:0.3"></div>
+        <div class="week-bar-fill" style="width:${Math.min(100,donePct)}%;margin-top:-6px;background:var(--accent)"></div>
+      </div>
+      <div class="week-bar-val">${Math.round(w.doneKm)}/${Math.round(w.planKm)} km</div>
+    </div>`;
+  }).join('');
+  document.getElementById('weeklySummary').innerHTML = `<div class="week-summary-card">${html}</div>`;
+}
+
+function renderMonthlySummary() {
+  const monthData = {};
+  for (const [ds, plan] of Object.entries(PLAN)) {
+    const ym = ds.slice(0,7);
+    if (!monthData[ym]) monthData[ym] = { planKm: 0, doneKm: 0, count: 0, doneCount: 0 };
+    monthData[ym].planKm += plan.km || 0;
+    if (plan.type !== 'rest' && plan.type !== 'strength') monthData[ym].count++;
+    const entry = state.completedWorkouts[ds];
+    if (entry && entry.done) {
+      monthData[ym].doneKm += (entry.distance || plan.km || 0);
+      monthData[ym].doneCount++;
+    }
+  }
+  const html = Object.entries(monthData).sort().map(([ym, d]) => {
+    const [y, m] = ym.split('-');
+    const monthName = MONTHS[parseInt(m)-1];
+    const pct = d.planKm ? Math.round(d.doneKm / d.planKm * 100) : 0;
+    return `<div class="week-bar-wrap" style="margin-bottom:10px">
+      <div class="week-bar-label" style="width:80px">${monthName}</div>
+      <div class="week-bar-track">
+        <div class="week-bar-fill" style="width:100%;opacity:0.15"></div>
+        <div class="week-bar-fill" style="width:${Math.min(100,pct)}%;margin-top:-6px;background:var(--accent)"></div>
+      </div>
+      <div class="week-bar-val">${Math.round(d.doneKm)}/${Math.round(d.planKm)} km</div>
+    </div>`;
+  }).join('');
+  document.getElementById('monthlySummary').innerHTML = `<div class="week-summary-card">${html}</div>`;
+}
+
+// ===================================================
+// ACHIEVEMENTS
+// ===================================================
+const ACHIEVEMENTS = [
+  { id: 'first', icon: '🎯', name: 'Primeiro Passo', desc: 'Complete o primeiro treino', check: () => Object.values(state.completedWorkouts).some(e => e.done) },
+  { id: 'week', icon: '🔥', name: '7 Dias Seguidos', desc: 'Complete 7 treinos seguidos', check: () => state.streak >= 7 },
+  { id: 'ten', icon: '💪', name: 'Dez Treinos', desc: 'Complete 10 treinos', check: () => Object.values(state.completedWorkouts).filter(e => e.done).length >= 10 },
+  { id: 'fifty', icon: '🏅', name: '50 km', desc: 'Complete 50 km acumulados', check: () => Object.entries(state.completedWorkouts).reduce((s,[d,e]) => s + (e.done ? (e.distance || PLAN[d]?.km || 0) : 0), 0) >= 50 },
+  { id: 'hundred', icon: '💯', name: '100 km', desc: 'Complete 100 km acumulados', check: () => Object.entries(state.completedWorkouts).reduce((s,[d,e]) => s + (e.done ? (e.distance || PLAN[d]?.km || 0) : 0), 0) >= 100 },
+  { id: 'twofifty', icon: '🚀', name: '250 km', desc: '250 km acumulados', check: () => Object.entries(state.completedWorkouts).reduce((s,[d,e]) => s + (e.done ? (e.distance || PLAN[d]?.km || 0) : 0), 0) >= 250 },
+  { id: 'phase1', icon: '🥈', name: 'Fase 1 OK', desc: 'Complete a Fase de Retorno', check: () => { const count = Object.entries(state.completedWorkouts).filter(([d,e]) => e.done && d >= '2026-05-31' && d <= '2026-06-28' && PLAN[d]?.type !== 'rest' && PLAN[d]?.type !== 'strength').length; return count >= 15; } },
+  { id: 'phase2', icon: '🥇', name: 'Fase 2 OK', desc: 'Complete a Fase Base', check: () => { const count = Object.entries(state.completedWorkouts).filter(([d,e]) => e.done && d >= '2026-06-29' && d <= '2026-08-09' && PLAN[d]?.type !== 'rest' && PLAN[d]?.type !== 'strength').length; return count >= 25; } },
+  { id: 'long20', icon: '🦁', name: 'Guerreiro do Longão', desc: 'Complete um longão de 17+ km', check: () => Object.entries(state.completedWorkouts).some(([d,e]) => e.done && (e.distance || PLAN[d]?.km || 0) >= 17 && PLAN[d]?.type === 'long') },
+  { id: 'race', icon: '🏆', name: 'SUB-20!', desc: 'Complete a prova em menos de 20min', check: () => { const e = state.completedWorkouts['2026-11-15']; return e && e.done && e.time && parseTime(e.time) < 20*60; } },
+  { id: 'streak14', icon: '⚡', name: '14 Dias Seguidos', desc: '14 treinos consecutivos', check: () => state.streak >= 14 },
+  { id: 'feel10', icon: '😍', name: 'Na Zona!', desc: 'Registre sensação 10 em algum treino', check: () => Object.values(state.completedWorkouts).some(e => e.done && e.feel == 10) },
+];
+
+function parseTime(t) {
+  const parts = t.split(':').map(Number);
+  if (parts.length === 3) return parts[0]*3600 + parts[1]*60 + parts[2];
+  if (parts.length === 2) return parts[0]*60 + parts[1];
+  return 999999;
+}
+
+function checkAchievements() {
+  if (!state.unlockedAchievements) state.unlockedAchievements = [];
+  ACHIEVEMENTS.forEach(a => {
+    if (!state.unlockedAchievements.includes(a.id) && a.check()) {
+      state.unlockedAchievements.push(a.id);
+      showToast(`🏆 Conquista desbloqueada: ${a.name}!`, 'success');
+    }
+  });
+  saveState();
+  renderAchievements();
+}
+
+function renderAchievements() {
+  const unlocked = state.unlockedAchievements || [];
+  const html = ACHIEVEMENTS.map(a => {
+    const isUnlocked = unlocked.includes(a.id);
+    return `<div class="achievement ${isUnlocked ? 'unlocked' : ''}">
+      <div class="achievement-icon">${a.icon}</div>
+      <div class="achievement-name">${a.name}</div>
+    </div>`;
+  }).join('');
+  const el = document.getElementById('achievementsGrid');
+  if (el) el.innerHTML = html;
+}
+
+// ===================================================
+// TRAINING GUIDE
+// ===================================================
+const GUIDE_DATA = [
+  { type: 'long', title: 'Longão', icon: '🟡', color: '#ffd166', badge: 'Domingo', desc: 'O rei dos treinos aeróbicos. Corrida longa em ritmo confortável que desenvolve resistência, eficiência de gordura e preparo mental. Fundamental para qualquer corredor.', details: ['Ritmo: 5:50–6:20/km', 'Volume: 12–19 km', 'Frequência: 1x/semana'] },
+  { type: 'interval', title: 'Intervalado', icon: '🔴', color: '#ff4d6d', badge: 'Terça/Seg', desc: 'Repetições curtas a alta intensidade com recuperação ativa. Treina o VO₂ máx, aumenta a capacidade de tolerar lactato e melhora a economia de corrida.', details: ['Pace: 4:05–4:25/km', 'Recuperação: 75s–3 min', 'Volume: 8–12 km total'] },
+  { type: 'fartlek', title: 'Fartlek', icon: '🟠', color: '#ff8c42', badge: 'Variado', desc: '"Jogo de velocidade" em sueco. Alternância de ritmos em corrida contínua. Mais lúdico que o intervalado, ótimo para desenvolver mudança de ritmo e intuição de pace.', details: ['Variação: fácil ↔ forte', 'Duração: 60–90 min', 'Intensidade: variável'] },
+  { type: 'tempo', title: 'Tempo Run / Progressiva', icon: '🟣', color: '#b17fff', badge: 'Quinta', desc: 'Corrida sustentada no limiar anaeróbico. Treina o "pace de corrida" — o ritmo mais rápido que pode ser mantido por longos períodos. Essencial para melhorar o pace alvo da prova.', details: ['Pace: 4:40–4:50/km', 'Duração: 4–8 km contínuos', 'Intensidade: 7–8/10'] },
+  { type: 'easy', title: 'Rodagem Leve', icon: '🔵', color: '#4da6ff', badge: 'Sáb/Qua', desc: 'Base de toda a periodização. Corrida em zona aeróbica baixa que constrói capilares, mitocôndrias e eficiência metabólica sem estressar o corpo. 60–70% do volume total.', details: ['Pace: 5:50–6:20/km', 'Volume: 5–8 km', 'Esforço: conversacional'] },
+  { type: 'recovery', title: 'Recuperação', icon: '🟢', color: '#00e5a0', badge: 'Qua/Pós-treino', desc: 'Corrida muito leve para acelerar a recuperação muscular sem adicionar estresse. Aumenta fluxo sanguíneo para remover resíduos metabólicos. Frequentemente subestimado.', details: ['Pace: 6:20–7:00/km', 'Volume: 4–6 km', 'Esforço: muito fácil'] },
+  { type: 'strength', title: 'Fortalecimento', icon: '🟤', color: '#a07840', badge: 'Sex/Seg', desc: 'Exercícios de força específicos para corredores. Previne lesões, melhora economia de corrida e aumenta a potência. Foco em glúteos, core, isquiotibiais e panturrilhas.', details: ['Exercícios: agachamento, afundo, prancha, ponte', 'Séries: 3–4 séries', 'Mobilidade: sempre ao final'] },
+];
+
+function renderGuide() {
+  const el = document.getElementById('trainingGuide');
+  if (!el) return;
+  el.innerHTML = GUIDE_DATA.map(g => `
+    <div class="training-type-card">
+      <div class="training-type-header">
+        <div class="training-type-icon">${g.icon}</div>
+        <div class="training-type-name">${g.title}</div>
+        <div class="training-type-badge" style="background:${g.color}20;color:${g.color}">${g.badge}</div>
+      </div>
+      <div class="training-type-desc">${g.desc}</div>
+      <div class="training-type-details">${g.details.map(d => `<span class="detail-tag">${d}</span>`).join('')}</div>
+    </div>
+  `).join('');
+}
+
+// ===================================================
+// EXPORT / IMPORT
+// ===================================================
+function exportBackup() {
+  const data = { state, plan_version: '1.0', exported_at: new Date().toISOString() };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `runtrack_backup_${todayStr()}.json`; a.click();
+  URL.revokeObjectURL(url);
+  showToast('Backup exportado! 📤', 'success');
+}
+
+document.getElementById('importFile').addEventListener('change', function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (data.state) {
+        state = { ...state, ...data.state };
+        saveState();
+        refreshAll();
+        showToast('Backup importado com sucesso! ✅', 'success');
+      } else {
+        showToast('Arquivo inválido.', 'error');
+      }
+    } catch(err) {
+      showToast('Erro ao importar.', 'error');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+// ===================================================
+// THEME
+// ===================================================
+function setTheme(t) {
+  state.theme = t;
+  document.documentElement.setAttribute('data-theme', t);
+  saveState();
+  updateThemeBtn();
+}
+function toggleTheme() {
+  setTheme(state.theme === 'dark' ? 'light' : 'dark');
+}
+function updateThemeBtn() {
+  const btn = document.getElementById('themeBtn');
+  if (btn) btn.textContent = state.theme === 'dark' ? '🌙' : '☀️';
+}
+
+// ===================================================
+// NAVIGATION
+// ===================================================
+function showSection(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id)?.classList.add('active');
+  btn?.classList.add('active');
+  if (id === 'calendar') renderCalendar();
+  if (id === 'charts') {
+    renderZones();
+    renderWeeklySummary();
+    renderMonthlySummary();
+    setTimeout(renderKmChart, 50);
+  }
+  if (id === 'achievements') renderAchievements();
+  if (id === 'guide') renderGuide();
+}
+
+// ===================================================
+// TOAST
+// ===================================================
+function showToast(msg, type) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = `toast show ${type || ''}`;
+  setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+// ===================================================
+// RESET
+// ===================================================
+function confirmReset() {
+  if (confirm('Tem certeza? Isso vai resetar todos os treinos marcados.')) {
+    state.completedWorkouts = {};
+    state.streak = 0;
+    state.unlockedAchievements = [];
+    saveState();
+    refreshAll();
+    showToast('Dados resetados.', '');
+  }
+}
+
+// ===================================================
+// REFRESH ALL
+// ===================================================
+function refreshAll() {
+  updateCountdown();
+  updateSeasonProgress();
+  computeStats();
+  renderPhases();
+  renderTargets();
+  checkAchievements();
+}
+
+// ===================================================
+// INIT
+// ===================================================
+loadState();
+refreshAll();
+setInterval(updateCountdown, 1000);
+
+// Scroll active month into view in calendar
+setTimeout(() => {
+  const activeEl = document.querySelector('.cal-day.today');
+  if (activeEl) activeEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}, 300);
+</script>
+</body>
+</html>
